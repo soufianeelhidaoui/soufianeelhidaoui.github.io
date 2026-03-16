@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvoiceFlow — Vos factures fournisseurs, préparées automatiquement</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #0c1222;
+            --ink-90: #1a2540;
+            --ink-70: #374a6b;
+            --ink-50: #5a7092;
+            --ink-30: #8fa3bf;
+            --ink-15: #c4d0df;
+            --ink-05: #eef1f6;
+            --cream: #f9f8f5;
+            --warm: #f3efe8;
+            --paper: #ffffff;
+            --gold: #9a7b2d;
+            --gold-hover: #b8952f;
+            --gold-bg: #f5f0e0;
+            --green: #1a7a3a;
+            --green-bg: #e8f5ec;
+            --red: #c0392b;
+            --red-bg: #fdf0ef;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--ink);
+            background: var(--cream);
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .container { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+        /* ─── NAV ─── */
+        nav {
+            position: sticky; top: 0; z-index: 100;
+            background: var(--ink);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .nav-inner {
+            display: flex; justify-content: space-between; align-items: center;
+            max-width: 1120px; margin: 0 auto; padding: 14px 28px;
+        }
+        .logo {
+            font-family: 'DM Serif Display', serif;
+            font-size: 22px; color: #fff;
+            text-decoration: none; letter-spacing: -0.3px;
+        }
+        .logo span { color: var(--gold); }
+        .nav-links { display: flex; gap: 28px; align-items: center; }
+        .nav-links a {
+            color: var(--ink-30); text-decoration: none;
+            font-size: 14px; font-weight: 400; transition: color 0.2s;
+        }
+        .nav-links a:hover { color: #fff; }
+        .btn-gold {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--gold); color: #fff !important;
+            padding: 10px 22px; border-radius: 6px;
+            font-weight: 600; font-size: 14px; border: none; cursor: pointer;
+            transition: background 0.2s, transform 0.15s; text-decoration: none;
+        }
+        .btn-gold:hover { background: var(--gold-hover); transform: translateY(-1px); }
+
+        /* ─── HERO ─── */
+        .hero {
+            background: var(--ink);
+            padding: 72px 0 96px;
+            position: relative; overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute; top: 0; right: -200px; bottom: 0;
+            width: 600px;
+            background: radial-gradient(ellipse at center, rgba(154,123,45,0.08) 0%, transparent 70%);
+        }
+        .hero-grid {
+            display: grid; grid-template-columns: 1fr 440px;
+            gap: 56px; align-items: start;
+        }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(154,123,45,0.15);
+            padding: 6px 14px; border-radius: 100px;
+            font-size: 13px; font-weight: 500; color: var(--gold);
+            margin-bottom: 20px;
+        }
+        .hero h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(36px, 4.2vw, 52px);
+            font-weight: 400; line-height: 1.15;
+            color: #fff; margin-bottom: 20px; letter-spacing: -0.5px;
+        }
+        .hero h1 em { font-style: italic; color: var(--gold); }
+        .hero-text {
+            font-size: 17px; color: var(--ink-30);
+            margin-bottom: 32px; line-height: 1.7; font-weight: 300;
+            max-width: 520px;
+        }
+        .hero-stats {
+            display: flex; gap: 32px; margin-top: 36px;
+            padding-top: 28px; border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .hero-stat { text-align: left; }
+        .hero-stat .num {
+            font-family: 'DM Serif Display', serif;
+            font-size: 28px; color: var(--gold); line-height: 1;
+        }
+        .hero-stat .label { font-size: 13px; color: var(--ink-50); margin-top: 4px; }
+
+        /* ─── UPLOAD CARD ─── */
+        .upload-card {
+            background: var(--paper);
+            border-radius: 14px; padding: 32px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.35), 0 1px 3px rgba(0,0,0,0.2);
+            position: relative; z-index: 2;
+        }
+        .upload-card h3 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 20px; margin-bottom: 6px; color: var(--ink);
+        }
+        .upload-card > p { font-size: 14px; color: var(--ink-50); margin-bottom: 20px; line-height: 1.5; }
+        .upload-zone {
+            border: 2px dashed var(--ink-15);
+            border-radius: 10px; padding: 32px 20px;
+            text-align: center; cursor: pointer;
+            transition: all 0.25s; background: var(--cream);
+        }
+        .upload-zone:hover { border-color: var(--gold); background: var(--gold-bg); }
+        .upload-zone .icon { font-size: 32px; margin-bottom: 8px; }
+        .upload-zone .main { font-size: 15px; font-weight: 600; color: var(--ink); }
+        .upload-zone .sub { font-size: 13px; color: var(--ink-50); margin-top: 4px; }
+        .upload-alt {
+            margin-top: 14px; padding: 12px;
+            background: var(--ink-05); border-radius: 8px;
+            font-size: 13px; color: var(--ink-70); text-align: center;
+        }
+        .upload-alt strong { color: var(--ink); font-weight: 600; }
+        .upload-expect {
+            margin-top: 14px; padding: 14px;
+            background: var(--green-bg); border-radius: 8px;
+            font-size: 13px; color: var(--green); line-height: 1.6;
+        }
+        .upload-expect strong { font-weight: 600; }
+        .security-row {
+            display: flex; gap: 16px; margin-top: 14px;
+            flex-wrap: wrap;
+        }
+        .sec-badge {
+            display: flex; align-items: center; gap: 5px;
+            font-size: 11px; color: var(--ink-50); font-weight: 500;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .sec-badge svg { width: 13px; height: 13px; fill: var(--green); flex-shrink: 0; }
+
+        /* ─── SECTION SPACING ─── */
+        section { padding: 80px 0; }
+        .kicker {
+            font-size: 12px; font-weight: 700; color: var(--gold);
+            text-transform: uppercase; letter-spacing: 2.5px;
+            margin-bottom: 12px;
+        }
+        .section-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(28px, 3.2vw, 40px);
+            font-weight: 400; letter-spacing: -0.5px;
+            color: var(--ink); margin-bottom: 16px; line-height: 1.2;
+        }
+        .section-desc {
+            font-size: 16px; color: var(--ink-50);
+            max-width: 580px; line-height: 1.7; margin-bottom: 48px;
+        }
+
+        /* ─── PAIN ─── */
+        .pain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .pain-card {
+            background: var(--paper); border: 1px solid var(--ink-15);
+            border-radius: 10px; padding: 28px;
+        }
+        .pain-card .num {
+            font-family: 'DM Serif Display', serif;
+            font-size: 40px; color: var(--gold); line-height: 1; margin-bottom: 10px;
+        }
+        .pain-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+        .pain-card p { font-size: 14px; color: var(--ink-50); line-height: 1.55; }
+
+        /* ─── HOW ─── */
+        .how { background: var(--ink); color: #fff; }
+        .how .section-title { color: #fff; }
+        .how .section-desc { color: var(--ink-30); }
+        .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+        .step-num {
+            display: flex; align-items: center; justify-content: center;
+            width: 36px; height: 36px; border-radius: 50%;
+            background: var(--gold); font-weight: 700; font-size: 15px;
+            margin-bottom: 14px; color: #fff;
+        }
+        .step h3 { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+        .step p { font-size: 14px; color: var(--ink-30); line-height: 1.65; }
+
+        /* ─── EMAIL PREVIEW ─── */
+        .preview { background: var(--warm); }
+        .preview-layout {
+            display: grid; grid-template-columns: 1fr 420px;
+            gap: 56px; align-items: center;
+        }
+        .preview-text .kicker { margin-bottom: 12px; }
+        .preview-text .section-title { margin-bottom: 16px; }
+        .preview-text .section-desc { margin-bottom: 32px; }
+        .preview-features {
+            display: grid; gap: 16px;
+        }
+        .preview-feat {
+            display: flex; gap: 12px; align-items: start;
+        }
+        .preview-feat-icon {
+            width: 32px; height: 32px; flex-shrink: 0;
+            background: var(--gold-bg); border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px;
+        }
+        .preview-feat h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+        .preview-feat p { font-size: 13px; color: var(--ink-50); line-height: 1.5; }
+
+        /* Email mock card */
+        .email-mock {
+            background: var(--paper);
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.06);
+            overflow: hidden;
+            font-size: 14px;
+        }
+        .email-mock-header {
+            background: var(--ink);
+            padding: 18px 24px;
+        }
+        .email-mock-logo {
+            font-family: 'DM Serif Display', serif;
+            font-size: 18px; color: #fff;
+        }
+        .email-mock-logo span { color: var(--gold); }
+        .email-mock-body { padding: 24px; }
+        .email-mock-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 18px; margin-bottom: 6px;
+        }
+        .email-mock-desc {
+            font-size: 13px; color: var(--ink-50);
+            margin-bottom: 20px; line-height: 1.5;
+        }
+        .email-mock-row {
+            display: flex; justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--ink-05);
+            font-size: 13px;
+        }
+        .email-mock-row:last-of-type { border-bottom: none; }
+        .email-mock-label { color: var(--ink-50); }
+        .email-mock-value { font-weight: 600; color: var(--ink); text-align: right; }
+        .email-mock-total {
+            background: var(--green-bg);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+            display: flex; justify-content: space-between;
+            align-items: center;
+        }
+        .email-mock-total .label { font-weight: 600; color: var(--ink); }
+        .email-mock-total .amount {
+            font-family: 'DM Serif Display', serif;
+            font-size: 24px; color: var(--green); font-weight: 400;
+        }
+        .email-mock-account {
+            display: flex; justify-content: space-between;
+            padding: 10px 0; font-size: 13px;
+            border-bottom: 1px solid var(--ink-05);
+        }
+        .email-mock-account .value {
+            font-weight: 600; color: var(--ink);
+            font-family: 'DM Sans', monospace;
+            background: var(--ink-05); padding: 2px 8px; border-radius: 4px;
+            font-size: 12px;
+        }
+        .email-mock-buttons {
+            display: flex; gap: 12px; margin-top: 20px;
+        }
+        .email-mock-btn {
+            flex: 1; text-align: center; padding: 12px;
+            border-radius: 8px; font-weight: 700; font-size: 14px;
+            cursor: default;
+        }
+        .email-mock-btn.approve { background: var(--green); color: #fff; }
+        .email-mock-btn.reject { background: var(--red); color: #fff; }
+
+        /* ─── EXPORT ─── */
+        .export-section { background: var(--cream); }
+        .export-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
+        .export-card {
+            background: var(--paper); border: 1px solid var(--ink-15);
+            border-radius: 10px; padding: 24px; text-align: center;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .export-card .icon { font-size: 32px; margin-bottom: 10px; }
+        .export-card h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+        .export-card p { font-size: 13px; color: var(--ink-50); line-height: 1.5; }
+
+        /* ─── TRUST ─── */
+        .trust-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .trust-card {
+            background: var(--paper); border: 1px solid var(--ink-15);
+            border-radius: 10px; padding: 24px; display: flex; gap: 14px;
+        }
+        .trust-icon {
+            width: 44px; height: 44px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--gold-bg); border-radius: 10px; font-size: 20px;
+        }
+        .trust-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+        .trust-card p { font-size: 14px; color: var(--ink-50); line-height: 1.55; }
+
+        /* ─── ROI ─── */
+        .roi { background: var(--ink); color: #fff; }
+        .roi .section-title { color: #fff; text-align: center; }
+        .roi .section-desc { color: var(--ink-30); text-align: center; margin-left: auto; margin-right: auto; }
+        .roi-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 20px; max-width: 820px; margin: 0 auto;
+        }
+        .roi-card {
+            text-align: center; padding: 28px 20px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+        }
+        .roi-card .before {
+            font-size: 13px; color: var(--ink-30);
+            text-decoration: line-through; margin-bottom: 6px;
+        }
+        .roi-card .after {
+            font-family: 'DM Serif Display', serif;
+            font-size: 36px; color: var(--gold); line-height: 1;
+            margin-bottom: 6px;
+        }
+        .roi-card .desc { font-size: 13px; color: var(--ink-30); }
+
+        /* ─── PRICING ─── */
+        .pricing { background: var(--warm); }
+        .pricing .section-title { text-align: center; }
+        .pricing .section-desc { text-align: center; margin-left: auto; margin-right: auto; }
+        .price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .price-card {
+            background: var(--paper); border: 1px solid var(--ink-15);
+            border-radius: 10px; padding: 28px; position: relative;
+            display: flex; flex-direction: column;
+        }
+        .price-card.pop {
+            border-color: var(--gold);
+            box-shadow: 0 4px 20px rgba(154,123,45,0.12);
+        }
+        .price-card.pop::before {
+            content: "Recommandé"; position: absolute;
+            top: -11px; left: 50%; transform: translateX(-50%);
+            background: var(--gold); color: #fff;
+            padding: 4px 14px; border-radius: 100px;
+            font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+        }
+        .price-card h3 { font-size: 16px; font-weight: 600; text-align: center; }
+        .price-amt {
+            text-align: center; margin: 14px 0 4px;
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(28px, 4vw, 44px); color: var(--ink);
+        }
+        .price-amt span { font-size: 16px; font-family: 'DM Sans', sans-serif; font-weight: 400; color: var(--ink-50); }
+        .price-sub { text-align: center; font-size: 13px; color: var(--ink-50); margin-bottom: 20px; }
+        .price-card ul { list-style: none; margin-bottom: 20px; flex-grow: 1; }
+        .price-card li { padding: 5px 0; font-size: 14px; color: var(--ink-70); }
+        .price-card li::before { content: "✓ "; color: var(--green); font-weight: 700; }
+        .price-btn {
+            display: block; text-align: center; padding: 13px;
+            border-radius: 8px; text-decoration: none;
+            font-weight: 600; font-size: 14px; transition: all 0.2s;
+            margin-top: auto;
+        }
+        .price-btn.gold { background: var(--gold); color: #fff; }
+        .price-btn.gold:hover { background: var(--gold-hover); }
+        .price-btn.outline { background: var(--ink-05); color: var(--ink); }
+        .price-btn.outline:hover { background: var(--ink-15); }
+
+        /* ─── FAQ ─── */
+        .faq { background: var(--cream); }
+        .faq .section-title { text-align: center; }
+        .faq .section-desc { text-align: center; margin-left: auto; margin-right: auto; }
+        .faq-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 20px; max-width: 960px; margin: 0 auto;
+        }
+        .faq-item {
+            background: var(--paper); border: 1px solid var(--ink-15);
+            border-radius: 10px; padding: 24px;
+        }
+        .faq-item h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+        .faq-item p { font-size: 14px; color: var(--ink-50); line-height: 1.6; }
+
+        /* ─── FINAL CTA ─── */
+        .final { background: var(--ink); text-align: center; padding: 80px 0; }
+        .final .section-title { color: #fff; text-align: center; margin-bottom: 16px; }
+        .final p { color: var(--ink-30); font-size: 17px; max-width: 520px; margin: 0 auto 28px; }
+        .final-card {
+            max-width: 480px; margin: 36px auto 0;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; padding: 28px;
+            text-align: center;
+        }
+        .final-card p {
+            font-size: 14px; color: var(--ink-30); margin-bottom: 16px;
+        }
+        .final-note {
+            margin-top: 16px; font-size: 13px; color: var(--ink-50);
+        }
+
+        /* ─── FOOTER ─── */
+        footer {
+            background: var(--ink-90); text-align: center;
+            padding: 20px 0; font-size: 12px; color: var(--ink-50);
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 900px) {
+            .hero-grid, .preview-layout { grid-template-columns: 1fr; }
+            .upload-card, .email-mock { max-width: 480px; }
+        }
+        @media (max-width: 768px) {
+            .pain-grid, .steps, .trust-grid, .price-grid,
+            .export-grid, .faq-grid, .roi-grid {
+                grid-template-columns: 1fr;
+            }
+            .contrast-grid { grid-template-columns: 1fr !important; }
+            .hero { padding: 48px 0 72px; }
+            .hero-stats { flex-direction: column; gap: 16px; }
+            .nav-links a:not(.btn-gold) { display: none; }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hero h1, .hero-text, .hero-stats, .upload-card {
+            animation: fadeUp 0.6s ease-out backwards;
+        }
+        .hero-text { animation-delay: 0.08s; }
+        .hero-stats { animation-delay: 0.16s; }
+        .upload-card { animation-delay: 0.24s; }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════ NAV ═══════════════ -->
+<nav>
+    <div class="nav-inner">
+        <a href="#" class="logo">Invoice<span>Flow</span></a>
+        <div class="nav-links">
+            <a href="#fonctionnement">Fonctionnement</a>
+            <a href="#apercu">Aperçu</a>
+            <a href="#pilote">Early Access</a>
+            <a href="#essai" class="btn-gold">Essai gratuit →</a>
+        </div>
+    </div>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-grid">
+            <div>
+                <div class="hero-badge">🇨🇦 Conçu pour les PME québécoises</div>
+                <h1>Vos factures fournisseurs, <em>préparées</em> quand vous arrivez au bureau</h1>
+                <p class="hero-text">Chaque mois, votre équipe ouvre des dizaines de PDF, recopie les montants, cherche le bon code GL, attend les approbations. InvoiceFlow fait ce travail en quelques secondes — sans installation, sans consultants, sans contrat annuel.</p>
+                <a href="#essai" class="btn-gold" style="padding:16px 36px;font-size:16px">Essayer gratuitement avec vos factures →</a>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <div class="num">&lt;30 sec</div>
+                        <div class="label">par facture traitée</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="num">0</div>
+                        <div class="label">saisie manuelle</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="num">0</div>
+                        <div class="label">installation requise</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- UPLOAD CARD -->
+            <div class="upload-card" id="essai">
+                <h3>Testez avec vos propres factures</h3>
+                <p>Envoyez vos factures PDF — vous recevrez les données extraites, le code comptable attribué et les boutons pour approuver ou rejeter, directement dans votre boîte courriel.</p>
+                <a href="mailto:factures@invoiceflow.ca?subject=Factures%20%C3%A0%20traiter&body=Bonjour%2C%0A%0AVeuillez%20trouver%20mes%20factures%20en%20pi%C3%A8ces%20jointes.%0A%0ANom%20%3A%0ASoci%C3%A9t%C3%A9%20%3A" class="upload-zone" style="text-decoration:none; display:block;">
+                    <div class="icon">📎</div>
+                    <div class="main">Cliquez ici pour envoyer vos factures par courriel</div>
+                    <div class="sub">PDF, images — joignez autant de factures que vous voulez</div>
+                </a>
+                <div class="upload-alt">
+                    Ou envoyez directement à : <strong>factures@invoiceflow.ca</strong>
+                </div>
+                <div class="upload-expect">
+                    <strong>Ce qui va se passer :</strong> Pour chaque facture, vous recevrez le fournisseur, les montants (sous-total, TPS, TVQ, total), le code GL suggéré et les boutons Approuver ou Rejeter — le tout dans votre boîte courriel.
+                </div>
+                <div class="security-row">
+                    <span class="sec-badge"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>Connexions HTTPS</span>
+                    <span class="sec-badge"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>Validation humaine requise</span>
+                    <span class="sec-badge"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>Conforme Loi 25</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ PAIN ═══════════════ -->
+<section>
+    <div class="container">
+        <div class="kicker">Le problème</div>
+        <h2 class="section-title">La saisie manuelle coûte plus cher<br>que vous ne le pensez</h2>
+        <p class="section-desc">Des solutions enterprise existent, mais elles coûtent 10 000 $ à configurer et demandent des consultants. En attendant, votre équipe continue de saisir chaque facture à la main dans Excel ou QuickBooks.</p>
+        <div class="pain-grid">
+            <div class="pain-card">
+                <div class="num">20 min</div>
+                <h3>Par facture, en moyenne</h3>
+                <p>Ouvrir le PDF, lire chaque champ, saisir dans le système, valider, corriger, attendre l'approbation. Multipliez par 50 factures par mois.</p>
+            </div>
+            <div class="pain-card">
+                <div class="num">3,7%</div>
+                <h3>Taux d'erreur constaté</h3>
+                <p>Montant mal reporté, TVQ oubliée, facture en double passée inaperçue, mauvais compte GL. Chaque erreur génère une correction, un ajustement, du stress.</p>
+            </div>
+            <div class="pain-card">
+                <div class="num">2-3 sem.</div>
+                <h3>Délai moyen de traitement</h3>
+                <p>Entre la réception et le paiement, les factures s'accumulent. Les escomptes sont perdus, les fournisseurs relancent, la trésorerie est floue.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ HOW IT WORKS ═══════════════ -->
+<section class="how" id="fonctionnement">
+    <div class="container">
+        <div class="kicker" style="color:var(--gold)">Comment ça fonctionne</div>
+        <h2 class="section-title">Nous préparons.<br>Vous vérifiez et approuvez.</h2>
+        <p class="section-desc">InvoiceFlow agit comme un assistant comptable qui ne dort jamais. Il lit vos factures, extrait les données, attribue le bon compte et vous demande votre approbation avant toute action.</p>
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">1</div>
+                <h3>Vos factures arrivent par courriel</h3>
+                <p>Configurez un simple transfert automatique depuis votre boîte de réception — c'est la seule étape de mise en place. Vos fournisseurs continuent d'envoyer comme d'habitude.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <h3>Les données sont extraites et classées</h3>
+                <p>Fournisseur, numéro de facture, sous-total, TPS, TVQ, échéance — chaque champ est lu automatiquement. Le code GL est attribué selon le plan comptable québécois.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <h3>Vous approuvez en un clic</h3>
+                <p>Vous recevez un courriel clair avec toutes les données et deux boutons : Approuver ou Rejeter. Les doublons sont détectés et signalés automatiquement.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ EMAIL PREVIEW ═══════════════ -->
+<section class="preview" id="apercu">
+    <div class="container">
+        <div class="preview-layout">
+            <div class="preview-text">
+                <div class="kicker">Ce que vous recevez</div>
+                <h2 class="section-title">Vérifiez et approuvez<br>directement depuis votre boîte courriel</h2>
+                <p class="section-desc">Toutes les données extraites arrivent dans votre boîte de réception avec les boutons d'approbation. Rien à installer, rien à configurer — vous décidez depuis l'outil que vous utilisez déjà.</p>
+                <div class="preview-features">
+                    <div class="preview-feat">
+                        <div class="preview-feat-icon">📄</div>
+                        <div>
+                            <h4>Extraction complète</h4>
+                            <p>Fournisseur, numéro, montants HT/TPS/TVQ/TTC, échéance — tout est lu depuis le PDF.</p>
+                        </div>
+                    </div>
+                    <div class="preview-feat">
+                        <div class="preview-feat-icon">🏷️</div>
+                        <div>
+                            <h4>Code GL attribué automatiquement</h4>
+                            <p>20 codes québécois (5000–6990) selon la convention Sage / QuickBooks. Vous validez ou corrigez.</p>
+                        </div>
+                    </div>
+                    <div class="preview-feat">
+                        <div class="preview-feat-icon">🔍</div>
+                        <div>
+                            <h4>Doublons détectés</h4>
+                            <p>Si un numéro de facture existe déjà, elle est marquée "DOUBLON" et aucun courriel d'approbation n'est envoyé.</p>
+                        </div>
+                    </div>
+                    <div class="preview-feat">
+                        <div class="preview-feat-icon">📋</div>
+                        <div>
+                            <h4>Traçabilité complète</h4>
+                            <p>Qui a approuvé, quand, quel montant. Un registre d'audit disponible dans votre tableur.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mock de l'email d'approbation réel -->
+            <div class="email-mock">
+                <div class="email-mock-header">
+                    <div class="email-mock-logo">Invoice<span>Flow</span></div>
+                </div>
+                <div class="email-mock-body">
+                    <div class="email-mock-title">Facture à approuver</div>
+                    <div class="email-mock-desc">Abonnement annuel à la plateforme collaborative BIM Enterprise pour 25 utilisateurs nommés.</div>
+
+                    <div class="email-mock-row">
+                        <span class="email-mock-label">Fournisseur</span>
+                        <span class="email-mock-value">Archetype Logiciels SAS</span>
+                    </div>
+                    <div class="email-mock-row">
+                        <span class="email-mock-label">N° facture</span>
+                        <span class="email-mock-value">ARL-2026-04817</span>
+                    </div>
+                    <div class="email-mock-row">
+                        <span class="email-mock-label">Sous-total</span>
+                        <span class="email-mock-value">6 742,50 $</span>
+                    </div>
+                    <div class="email-mock-row">
+                        <span class="email-mock-label">TPS + TVQ</span>
+                        <span class="email-mock-value">1 010,00 $</span>
+                    </div>
+
+                    <div class="email-mock-total">
+                        <span class="label">Total</span>
+                        <span class="amount">7 752,19 $</span>
+                    </div>
+
+                    <div class="email-mock-row">
+                        <span class="email-mock-label">Compte</span>
+                        <span class="email-mock-value" style="font-family:'DM Sans',monospace; background:var(--ink-05); padding:2px 8px; border-radius:4px; font-size:12px;">6710 — Logiciels/SaaS/licences</span>
+                    </div>
+                    <div class="email-mock-row">
+                        <span class="email-mock-label">Échéance</span>
+                        <span class="email-mock-value">2026-04-13</span>
+                    </div>
+
+                    <div class="email-mock-buttons">
+                        <div class="email-mock-btn approve">Approuver</div>
+                        <div class="email-mock-btn reject">Rejeter</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ EXPORT ═══════════════ -->
+<section class="export-section">
+    <div class="container">
+        <div class="kicker" style="text-align:center">Vos données</div>
+        <h2 class="section-title" style="text-align:center">Données structurées, prêtes<br>pour votre logiciel comptable</h2>
+        <p class="section-desc" style="text-align:center;margin-left:auto;margin-right:auto">Chaque facture approuvée est enregistrée dans un tableur structuré avec 19 colonnes : fournisseur, montants, code GL, statut, audit trail. Vous pouvez importer ces données dans votre logiciel habituel.</p>
+        <div class="export-grid">
+            <div class="export-card">
+                <div class="icon">📊</div>
+                <h4>Tableur structuré</h4>
+                <p>19 colonnes normalisées avec TPS/TVQ séparées, code GL, statut et piste d'audit complète.</p>
+            </div>
+            <div class="export-card">
+                <div class="icon">📗</div>
+                <h4>QuickBooks / Sage 50 / Xero</h4>
+                <p>Codes GL compatibles avec les conventions d'import QuickBooks, Sage et Xero. Vos données sont déjà dans le bon format.</p>
+            </div>
+            <div class="export-card">
+                <div class="icon">📈</div>
+                <h4>Historique exploitable</h4>
+                <p>Chaque facture enrichit votre base. Dépenses par fournisseur, par catégorie GL, par mois — les données sont là pour vos analyses.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ TRUST ═══════════════ -->
+<section>
+    <div class="container">
+        <div class="kicker" style="text-align:center">Confiance</div>
+        <h2 class="section-title" style="text-align:center">Conçu pour mériter la confiance<br>de votre équipe comptable</h2>
+        <p class="section-desc" style="text-align:center;margin-left:auto;margin-right:auto">Nous savons que la comptabilité ne tolère pas l'à-peu-près. Chaque fonctionnalité a été pensée pour rassurer, pas pour impressionner.</p>
+        <div class="trust-grid">
+            <div class="trust-card">
+                <div class="trust-icon">👁️</div>
+                <div>
+                    <h3>Vous gardez le contrôle total</h3>
+                    <p>Aucune facture n'est comptabilisée sans votre approbation explicite. Vous voyez chaque champ extrait et vous décidez.</p>
+                </div>
+            </div>
+            <div class="trust-card">
+                <div class="trust-icon">🔍</div>
+                <div>
+                    <h3>Doublons détectés automatiquement</h3>
+                    <p>Le système compare chaque numéro de facture avec l'existant. Une facture en double est marquée et bloquée avant votre décision.</p>
+                </div>
+            </div>
+            <div class="trust-card">
+                <div class="trust-icon">🔒</div>
+                <div>
+                    <h3>Sécurité et Loi 25</h3>
+                    <p>Connexions chiffrées (HTTPS). Vos données restent dans votre propre tableur — nous ne stockons pas vos factures sur nos serveurs après traitement.</p>
+                </div>
+            </div>
+            <div class="trust-card">
+                <div class="trust-icon">🇨🇦</div>
+                <div>
+                    <h3>Adapté à la fiscalité québécoise</h3>
+                    <p>Plan comptable canadien (codes 5000–6990), TPS et TVQ séparées, devise CAD, format de date ISO. Prêt pour vos déclarations.</p>
+                </div>
+            </div>
+            <div class="trust-card">
+                <div class="trust-icon">📋</div>
+                <div>
+                    <h3>Piste d'audit intégrée</h3>
+                    <p>Chaque action est enregistrée : qui a approuvé, quand, quel montant. Prêt pour votre vérificateur comptable.</p>
+                </div>
+            </div>
+            <div class="trust-card">
+                <div class="trust-icon">📈</div>
+                <div>
+                    <h3>Base de données pour vos rapports</h3>
+                    <p>Chaque facture traitée alimente un historique structuré : dépenses par fournisseur, par code GL, par période. Prêt pour vos analyses et rapports.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ ROI ═══════════════ -->
+<section class="roi">
+    <div class="container">
+        <div class="kicker" style="color:var(--gold);text-align:center">Votre retour sur investissement</div>
+        <h2 class="section-title">50 factures par mois ?<br>Calculez le gain.</h2>
+        <p class="section-desc">En passant de 20 minutes de saisie manuelle par facture à moins de 30 secondes de vérification, votre équipe récupère du temps concret chaque mois.</p>
+        <div class="roi-grid">
+            <div class="roi-card">
+                <div class="before">20 min / facture</div>
+                <div class="after">&lt;30 sec</div>
+                <div class="desc">Temps de traitement</div>
+            </div>
+            <div class="roi-card">
+                <div class="before">16h / mois</div>
+                <div class="after">~25 min</div>
+                <div class="desc">Pour 50 factures</div>
+            </div>
+            <div class="roi-card">
+                <div class="before">2–3 semaines</div>
+                <div class="after">Même jour</div>
+                <div class="desc">Délai de traitement</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ CONTRAST ═══════════════ -->
+<section style="background:var(--cream);padding:64px 0">
+    <div class="container">
+        <div class="kicker" style="text-align:center">Pourquoi InvoiceFlow</div>
+        <h2 class="section-title" style="text-align:center">L'automatisation AP sans la complexité enterprise</h2>
+        <p class="section-desc" style="text-align:center;margin-left:auto;margin-right:auto">Les solutions d'automatisation AP existent depuis 15 ans. Elles coûtent cher, demandent des consultants et prennent des mois à déployer. InvoiceFlow fait l'essentiel — et rien de superflu.</p>
+        <div class="contrast-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:780px;margin:0 auto">
+            <div style="background:var(--paper);border:1px solid var(--ink-15);border-radius:10px;padding:24px">
+                <h4 style="font-size:14px;font-weight:600;color:var(--ink-50);margin-bottom:14px">Solutions enterprise</h4>
+                <ul style="list-style:none;font-size:14px;color:var(--ink-50);line-height:2">
+                    <li>✘ Implémentation 10 000 $ – 100 000 $</li>
+                    <li>✘ Consultants et formation</li>
+                    <li>✘ Intégration ERP obligatoire</li>
+                    <li>✘ Délai de mise en œuvre : 3–6 mois</li>
+                    <li>✘ Conçu pour les grandes entreprises</li>
+                </ul>
+            </div>
+            <div style="background:var(--paper);border:2px solid var(--gold);border-radius:10px;padding:24px">
+                <h4 style="font-size:14px;font-weight:600;color:var(--gold);margin-bottom:14px">InvoiceFlow</h4>
+                <ul style="list-style:none;font-size:14px;color:var(--ink);line-height:2">
+                    <li>✔ Pilote gratuit de 30 jours</li>
+                    <li>✔ Aucune configuration technique</li>
+                    <li>✔ Fonctionne avec votre boîte courriel</li>
+                    <li>✔ Opérationnel en 5 minutes</li>
+                    <li>✔ Conçu pour les PME québécoises</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ EARLY ACCESS ═══════════════ -->
+<section class="pricing" id="pilote">
+    <div class="container">
+        <div class="kicker" style="text-align:center">Early Access</div>
+        <h2 class="section-title" style="text-align:center">Nous cherchons 3 entreprises pilotes</h2>
+        <p class="section-desc" style="text-align:center;margin-left:auto;margin-right:auto">Automatisez le traitement de vos factures fournisseurs avant tout le monde. Places limitées pour la première cohorte.</p>
+        <div style="max-width:520px;margin:0 auto">
+            <div class="price-card pop" style="text-align:center">
+                <h3 style="font-size:22px;margin-bottom:8px">Programme pilote</h3>
+                <div class="price-sub" style="font-size:15px;margin-bottom:24px">30 jours · sans engagement · sans carte de crédit</div>
+                <ul style="text-align:left;margin-bottom:28px">
+                    <li>Démo personnalisée avec vos vraies factures</li>
+                    <li>Configuration incluse pour votre plan comptable</li>
+                    <li>Extraction, codes GL et approbation par courriel</li>
+                    <li>Export compatible QuickBooks / Sage / Xero</li>
+                    <li>Accompagnement direct du fondateur</li>
+                </ul>
+                <a href="mailto:info@invoiceflow.ca?subject=InvoiceFlow%20%E2%80%94%20Programme%20pilote&body=Bonjour%2C%0A%0AJe%20souhaite%20participer%20au%20programme%20pilote%20InvoiceFlow.%0A%0ANom%20%3A%0ASoci%C3%A9t%C3%A9%20%3A%0ANombre%20de%20factures%2Fmois%20(approx.)%20%3A" class="price-btn gold" style="font-size:16px;padding:14px 32px">Réserver ma place →</a>
+                <p style="font-size:13px;color:var(--ink-50);margin-top:14px">Réponse sous 24 heures</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ FAQ ═══════════════ -->
+<section class="faq" id="faq">
+    <div class="container">
+        <div class="kicker" style="text-align:center">Questions fréquentes</div>
+        <h2 class="section-title">Tout ce que vous devez savoir<br>avant de tester</h2>
+        <p class="section-desc">Si votre question n'est pas ici, écrivez-nous — nous répondons en moins de 24 heures.</p>
+        <div class="faq-grid">
+            <div class="faq-item">
+                <h3>Comment ça marche concrètement ?</h3>
+                <p>Vous transférez vos factures PDF par courriel à votre adresse InvoiceFlow. En moins de 30 secondes, les données sont extraites, le code GL est attribué et vous recevez les boutons Approuver ou Rejeter directement dans votre boîte de réception.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Que se passe-t-il si le code GL est incorrect ?</h3>
+                <p>Vous pouvez rejeter la facture et corriger le code. Le système utilise 20 codes GL québécois (convention 5000-6990) basés sur la description de la facture. Le taux de précision s'améliore au fil du temps.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Les factures en anglais sont-elles supportées ?</h3>
+                <p>Oui. Le système d'extraction fonctionne avec les factures en français et en anglais. La description est traduite et normalisée en français dans le courriel d'approbation.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Où sont stockées mes données ?</h3>
+                <p>Vos données restent dans un tableur structuré sous votre contrôle. Nous ne conservons pas vos factures sur nos serveurs après le traitement. Conforme à la Loi 25 du Québec sur la protection des renseignements personnels.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Comment fonctionne la détection de doublons ?</h3>
+                <p>Le système compare le numéro de chaque facture avec celles déjà traitées. Si un doublon est trouvé, il est marqué automatiquement dans le tableur et aucun courriel d'approbation n'est envoyé.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Puis-je envoyer plusieurs factures dans un seul courriel ?</h3>
+                <p>Oui. Joignez autant de PDF que vous voulez dans un seul courriel — chaque pièce jointe est traitée individuellement. Vous recevrez les résultats et boutons d'approbation dans votre boîte courriel.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ FINAL CTA ═══════════════ -->
+<section class="final" id="contact">
+    <div class="container">
+        <h2 class="section-title">Prêt à éliminer la saisie manuelle ?</h2>
+        <p>Envoyez vos factures PDF par courriel — vous recevrez les données extraites, le code GL et les boutons d'approbation en quelques secondes.</p>
+        <a href="mailto:factures@invoiceflow.ca?subject=Factures%20%C3%A0%20traiter%20%E2%80%94%20D%C3%A9monstration&body=Bonjour%2C%0A%0AVeuillez%20trouver%20mes%20factures%20en%20pi%C3%A8ces%20jointes.%0A%0ANom%20%3A%0ASoci%C3%A9t%C3%A9%20%3A" class="btn-gold" style="padding:16px 36px;font-size:16px">Tester avec mes factures →</a>
+        <div class="final-card">
+            <p>Ou écrivez-nous directement :</p>
+            <a href="mailto:info@invoiceflow.ca" style="color:var(--gold);font-weight:600;font-size:16px;text-decoration:none;">info@invoiceflow.ca</a>
+            <div class="final-note">Places limitées · Réponse sous 24 heures · Pilote 30 jours sans engagement</div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        © 2026 InvoiceFlow — Québec, Canada — Automatisation des comptes fournisseurs pour PME
+    </div>
+</footer>
+
+</body>
+</html>
